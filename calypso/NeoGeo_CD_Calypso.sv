@@ -429,10 +429,12 @@ wire [11:0] MEMCARD_ADDR;
 wire [15:0] MEMCARD_DIN, MEMCARD_DOUT;
 wire MEMCARD_WR;
 wire [19:0] player1, player2;
-// MiST joystick order is A, B, Select, Start, C, D above directions.
-// The Neo Geo CD puts Select and Start in its status register.
-wire [9:0] P1_IN = {player1[6], player1[7], player1[9:8], player1[5:0]};
-wire [9:0] P2_IN = {player2[6], player2[7], player2[9:8], player2[5:0]};
+// Neo Geo uses {right, left, down, up}, the reverse of MiST's
+// direction nibble. Select and Start go in the status register.
+wire [9:0] P1_IN = {player1[6], player1[7], player1[9:8], player1[5:4],
+                    player1[0], player1[1], player1[2], player1[3]};
+wire [9:0] P2_IN = {player2[6], player2[7], player2[9:8], player2[5:4],
+                    player2[0], player2[1], player2[2], player2[3]};
 reg bk_ena = 0;
 
 neogeo_top neogeo_top (

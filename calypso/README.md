@@ -53,22 +53,3 @@ fila. El controlador intercala dos accesos por cada ocho ciclos a 96 MHz
 y reserva uno de ellos para los dos bancos de sprites. La RAM de vídeo
 SCB1 va en SDRAM para ahorrar bloques M9K. El refresco se concentra en el
 intervalo de borrado y tiene un límite de espera si falta el borrado.
-
-## Simulación de SDRAM
-
-La simulación usa Icarus Verilog y el modelo `mt48lc16m16a2.v` del
-repositorio del ejemplo Minimig. Ejecuta los comandos desde la raíz.
-
-```sh
-sim_dir=$(mktemp -d)
-model=../MinimigAGA-MiST-TC64/bench/cpu_cache_sdram_verilator/mt48lc16m16a2.v
-sed '/^`define MT48LC32M16/d' "$model" > "$sim_dir/sdram_model.v"
-iverilog -g2012 -DMT48LC4M16 -s sdram_tb -o "$sim_dir/sdram_tb" \
-    calypso/sim/sdram_tb.sv calypso/calypso_sdram.sv "$sim_dir/sdram_model.v"
-vvp "$sim_dir/sdram_tb"
-```
-
-El banco comprueba la inicialización, la separación de bancos, las
-máscaras de byte, las ráfagas de lectura y el refresco. La comprobación
-del intervalo de refresco la hace el banco de pruebas, pues el contador
-del modelo informa según la geometría del dispositivo original.
